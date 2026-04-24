@@ -1,0 +1,94 @@
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+from wordcloud import WordCloud
+import plotly.express as px
+import networkx as nx
+
+data=pd.read_csv("chocolates.csv")
+data2=pd.read_csv("house_price.csv")
+
+#barplot
+bar = data.groupby('Type')['Calories'].mean().plot(kind='bar')
+plt.show()
+
+#line plot
+line = data.groupby('Calories')['Protein'].mean().plot(kind='line')
+plt.show()
+
+#pie chart
+pie = data['Type'].value_counts().plot(kind='pie',autopct='%1.1f%%')
+plt.show()
+
+#histogram
+hist = data['Calories'].plot(kind='hist', bins=10)
+plt.show()
+
+#scatter plot
+scatter = data.plot(kind='scatter', x='Calories', y='Protein')
+plt.show()   
+
+#box plot 2
+box = sns.boxplot(x='Type', y='Calories', data=data)
+plt.show()
+
+#box plot 1
+sns.boxplot(x=data['Protein'])
+plt.show()
+
+#heatmap
+heatmap = data2.corr()
+sns.heatmap(heatmap)
+plt.show()
+
+#pairplot
+pairplot = sns.pairplot(data2)
+plt.show()
+
+#stacked bar plot
+stacked_bar = data.groupby('Type')[['Sugars', 'Protein']].mean().plot(kind='bar', stacked=True)
+plt.show()
+
+#word cloud
+text = " ".join(data['Name'].astype(str))
+wc = WordCloud().generate(text)
+plt.imshow(wc)
+plt.show()
+
+#treemap
+fig=px.treemap(data, path=['Type', 'Name'], values='Calories')
+fig.show()
+
+#sunburst
+sun=px.sunburst(data, path=['Type', 'Name'], values='Calories')
+sun.show()
+
+#network graph
+G = nx.Graph()
+for index, row in data.iterrows():
+    G.add_edge(row['Type'], row['Name'])
+
+nx.draw(G, with_labels=True)
+
+plt.show()
+
+#k-means clustering
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_blobs
+from sklearn.cluster import KMeans
+
+X, _ = make_blobs(n_samples=300, centers=4, cluster_std=0.60, random_state=0)
+# Step 2: Apply KMeans
+kmeans = KMeans(n_clusters=4, random_state=42, n_init=10)
+labels = kmeans.fit_predict(X)
+
+# Step 3: Plot clustered data
+plt.scatter(X[:, 0], X[:, 1], c=labels, s=50, cmap='viridis')
+
+# Step 4: Plot centroids
+plt.scatter(kmeans.cluster_centers_[:, 0],
+            kmeans.cluster_centers_[:, 1],
+            s=200, c='red', marker='X')
+
+plt.show()
